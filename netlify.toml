@@ -1,0 +1,39 @@
+# Netlify build configuration for the K-Nyame Next.js app.
+#
+# Netlify detects Next.js and applies @netlify/plugin-nextjs automatically, which
+# runs the App Router (server components + server actions) as functions and maps
+# `src/proxy.ts` (Next 16's renamed middleware) to an edge function.
+#
+# Required environment variables — set these in
+# Site configuration → Environment variables, NOT in this file:
+#   NEXT_PUBLIC_SUPABASE_URL
+#   NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# The POS handles live trading data — keep it out of search engines entirely.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+
+# Never let an authenticated page be cached by a proxy or CDN.
+[[headers]]
+  for = "/dashboard*"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/pos*"
+  [headers.values]
+    Cache-Control = "no-store"
